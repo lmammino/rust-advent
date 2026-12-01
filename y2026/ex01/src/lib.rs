@@ -1,17 +1,28 @@
 use std::{
-    cmp::{Ordering, Reverse},
+    cmp::Ordering,
     collections::{BinaryHeap, HashMap},
 };
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum Mode {
+    HighestFirst,
+    LowestFirst,
+}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Entry {
     value: u32,
     count: usize,
+    mode: Mode,
 }
 
 impl Ord for Entry {
     fn cmp(&self, other: &Self) -> Ordering {
-        self.count.cmp(&other.count)
+        let res = self.count.cmp(&other.count);
+        match self.mode {
+            Mode::HighestFirst => res,
+            Mode::LowestFirst => res.reverse(),
+        }
     }
 }
 
@@ -21,8 +32,8 @@ impl PartialOrd for Entry {
     }
 }
 
-fn counts(input: &str) -> impl Iterator<Item = Entry> {
-    input
+fn solve(input: &str, mode: Mode) -> u32 {
+    let counts = input
         .trim()
         .lines()
         .map(|s| s.parse::<u32>().expect("Valid number"))
@@ -31,20 +42,23 @@ fn counts(input: &str) -> impl Iterator<Item = Entry> {
             acc
         })
         .into_iter()
-        .map(|(value, count)| Entry { value, count })
-}
+        .map(|(value, count)| Entry {
+            value,
+            count,
+            mode: mode.clone(),
+        });
 
-fn top3_product<T: Ord>(items: impl Iterator<Item = T>, value: impl Fn(T) -> u32) -> u32 {
-    let mut heap = BinaryHeap::from_iter(items);
-    (0..3).filter_map(|_| heap.pop()).map(value).product()
+    let mut heap = BinaryHeap::from_iter(counts);
+
+    (0..3).filter_map(|_| heap.pop()).map(|e| e.value).product()
 }
 
 pub fn part1(input: &str) -> u32 {
-    top3_product(counts(input), |e| e.value)
+    solve(input, Mode::HighestFirst)
 }
 
 pub fn part2(input: &str) -> u32 {
-    top3_product(counts(input).map(Reverse), |Reverse(e)| e.value)
+    solve(input, Mode::LowestFirst)
 }
 
 #[cfg(test)]
