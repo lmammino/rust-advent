@@ -24,6 +24,19 @@ pub fn part1(input: &str) -> usize {
 }
 
 pub fn part2(input: &str) -> usize {
+    // Greedy ordering: the longest possible move is always 6, going to the
+    // same color the robot is already on. So, starting on red, we first use up
+    // every `r`. When those run out, the next-best move from red is the color
+    // just *before* red in the cycle (`v`, distance 5). Once on violet, we use
+    // up every `v` (distance 6 each), then move to the color just before violet
+    // (`b`), and so on. If a color is missing from the program, its group is
+    // just empty: the next-furthest move is the next color back in the cycle.
+    //
+    // The optimal program is therefore every instruction grouped by color,
+    // with the groups in the order you get by walking the `roygbv` cycle
+    // backwards from red: r -> v -> b -> g -> y -> o. The weights simply encode
+    // that order, so sorting by descending weight produces the rearranged
+    // program.
     let weights = HashMap::from([('r', 5), ('v', 4), ('b', 3), ('g', 2), ('y', 1), ('o', 0)]);
     let mut sorted_input: Vec<char> = input.chars().collect();
     sorted_input.sort_by(|a, b| weights.get(b).unwrap().cmp(weights.get(a).unwrap()));
