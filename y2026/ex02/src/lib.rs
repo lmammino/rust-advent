@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::cmp::Reverse;
 
 fn solve(input: &str) -> usize {
     let mut iter = "roygbv".chars().cycle();
@@ -19,11 +19,7 @@ fn solve(input: &str) -> usize {
     steps
 }
 
-pub fn part1(input: &str) -> usize {
-    solve(input)
-}
-
-pub fn part2(input: &str) -> usize {
+fn weight(c: char) -> u8 {
     // Greedy ordering: the longest possible move is always 6, going to the
     // same color the robot is already on. So, starting on red, we first use up
     // every `r`. When those run out, the next-best move from red is the color
@@ -37,11 +33,25 @@ pub fn part2(input: &str) -> usize {
     // backwards from red: r -> v -> b -> g -> y -> o. The weights simply encode
     // that order, so sorting by descending weight produces the rearranged
     // program.
-    let weights = HashMap::from([('r', 5), ('v', 4), ('b', 3), ('g', 2), ('y', 1), ('o', 0)]);
-    let mut sorted_input: Vec<char> = input.chars().collect();
-    sorted_input.sort_by(|a, b| weights.get(b).unwrap().cmp(weights.get(a).unwrap()));
-    let sorted_input: String = sorted_input.iter().collect();
+    match c {
+        'r' => 5,
+        'v' => 4,
+        'b' => 3,
+        'g' => 2,
+        'y' => 1,
+        'o' => 0,
+        other => unreachable!("unsupported char {other}"),
+    }
+}
 
+pub fn part1(input: &str) -> usize {
+    solve(input.trim())
+}
+
+pub fn part2(input: &str) -> usize {
+    let mut sorted_input: Vec<char> = input.trim().chars().collect();
+    sorted_input.sort_unstable_by_key(|&c| Reverse(weight(c)));
+    let sorted_input: String = sorted_input.iter().collect();
     solve(&sorted_input)
 }
 
